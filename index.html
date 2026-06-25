@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sandbox Registration Portal</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background: #1a252f; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .card { background: white; padding: 30px; border-radius: 8px; width: 350px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        h2 { margin-bottom: 20px; color: #2c3e50; font-size: 22px; }
+        .group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: 600; color: #7f8c8d; font-size: 14px; }
+        input { width: 100%; padding: 10px; border: 1px solid #dcdde1; border-radius: 4px; outline: none; }
+        button { width: 100%; padding: 12px; background: #2ecc71; border: none; color: white; border-radius: 4px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        button:hover { background: #27ae60; }
+        #msg { margin-top: 15px; font-size: 14px; text-align: center; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Create Account</h2>
+        <div class="group">
+            <label>Username</label>
+            <input type="text" id="username" placeholder="Enter username">
+        </div>
+        <div class="group">
+            <label>Email Address</label>
+            <input type="email" id="email" placeholder="Enter email">
+        </div>
+        <button id="submitBtn">Register Member</button>
+        <div id="msg"></div>
+    </div>
+
+    <script>
+        document.getElementById('submitBtn').addEventListener('click', async () => {
+            const user = document.getElementById('username').value;
+            const mail = document.getElementById('email').value;
+            const msgDiv = document.getElementById('msg');
+
+            if(!user || !mail) {
+                msgDiv.style.color = '#e74c3c';
+                msgDiv.innerText = "Please complete all text entry fields.";
+                return;
+            }
+
+            msgDiv.style.color = '#3498db';
+            msgDiv.innerText = "Processing submission tracks...";
+
+            try {
+                // Send form details to the PHP processing engine
+                let response = await fetch('register.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `username=${encodeURIComponent(user)}&email=${encodeURIComponent(mail)}`
+                });
+                let result = await response.text();
+                
+                msgDiv.style.color = result.includes('Success') ? '#2ecc71' : '#e74c3c';
+                msgDiv.innerText = result;
+            } catch (err) {
+                msgDiv.style.color = '#e74c3c';
+                msgDiv.innerText = "Network pipeline error.";
+            }
+        });
+    </script>
+</body>
+</html>
